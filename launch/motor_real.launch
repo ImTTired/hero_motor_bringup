@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="reduction"/>
+  <arg name="use_rviz" default="false"/>
+
+  <param name="/use_sim_time" value="false"/>
+
+  <!-- Robot model and transmission -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro
+         $(find hero_motor_bringup)/urdf/single_motor.urdf.xacro
+         reduction:=$(arg reduction)"/>
+
+  <!-- Hardware parameters -->
+  <rosparam command="load"
+            file="$(find hero_motor_bringup)/config/hw_real.yaml"/>
+
+  <!-- Official actuator conversion coefficients -->
+  <rosparam command="load"
+            file="$(find rm_hw)/config/actuator_coefficient.yaml"
+            ns="rm_hw"/>
+
+  <!-- Controller parameters -->
+  <rosparam command="load"
+            file="$(find hero_motor_bringup)/config/motor_controllers_real.yaml"/>
+
+  <!-- Hardware interface for supervised bench testing -->
+  <node pkg="rm_hw"
+        type="rm_hw"
+        name="rm_hw"
+        output="screen"
+        required="true"/>
+
+  <!-- Load joint state controller -->
+  <node pkg="controller_manager"
+        type="spawner"
+        name="joint_state_spawner"
+        args="controller/joint_state_controller"
+        output="screen"/>
+
+  <!-- Load motor controller without starting it -->
+  <node pkg="controller_manager"
+        type="spawner"
+        name="motor_controller_spawner"
+        args="--stopped controller/hero_chassis_controller"
+        output="screen"/>
+
+  <!-- Publish link transforms from joint states -->
+  <node pkg="robot_state_publisher"
+        type="robot_state_publisher"
+        name="robot_state_publisher"
+        output="screen"/>
+
+  <node if="$(arg use_rviz)"
+        pkg="rviz"
+        type="rviz"
+        name="motor_rviz"
+        output="screen"/>
+
+</launch>
