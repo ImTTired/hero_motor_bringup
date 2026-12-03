@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<robot name="single_motor_test"
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="reduction" default="19.2032"/>
+
+  <!-- Fixed motor housing -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.08"/>
+      </geometry>
+      <material name="motor_gray">
+        <color rgba="0.45 0.48 0.52 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Rotating output shaft -->
+  <link name="motor_output_link">
+    <visual>
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.012" length="0.03"/>
+      </geometry>
+      <material name="shaft_gray">
+        <color rgba="0.8 0.8 0.8 1"/>
+      </material>
+    </visual>
+
+    <!-- Asymmetric marker for observing rotation -->
+    <visual>
+      <origin xyz="0.025 0 0.035" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.008 0.008"/>
+      </geometry>
+      <material name="marker_red">
+        <color rgba="1 0.15 0.1 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="left_front_wheel_joint"
+         type="continuous">
+    <parent link="base_link"/>
+    <child link="motor_output_link"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="0.2" velocity="3.0"/>
+  </joint>
+
+  <transmission name="single_motor_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+
+    <joint name="left_front_wheel_joint">
+      <hardwareInterface>
+        hardware_interface/EffortJointInterface
+      </hardwareInterface>
+    </joint>
+
+    <actuator name="left_front_wheel_motor">
+      <hardwareInterface>
+        hardware_interface/EffortJointInterface
+      </hardwareInterface>
+      <mechanicalReduction>$(arg reduction)</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+</robot>
