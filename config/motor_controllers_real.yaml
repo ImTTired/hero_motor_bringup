@@ -1,3 +1,4 @@
+command_timeout: 0.5
 controller:
   hero_chassis_controller:
     type: hero_chassis_controller/HeroChassisController
@@ -10,12 +11,12 @@ controller:
     front_right_sign: 1.0
     rear_left_sign: 1.0
     rear_right_sign: 1.0
-    max_effort: 0.0
-    max_wheel_speed: 0.0
+    max_effort: 0.2
+    max_wheel_speed: 3.0
     command_timeout: 0.5
     velocity_frame_mode: body
     pid:
-      p: 0.0
+      p: 0.3
       i: 0.0
       d: 0.0
       i_clamp: 0.0
